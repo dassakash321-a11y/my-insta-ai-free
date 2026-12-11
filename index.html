@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6c3ce9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Insta AI">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>My Insta AI Free</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#211d2d;background:#f7f5fc}
+body{margin:0;padding:18px;max-width:760px;margin:auto}
+header{background:#6c3ce9;color:white;padding:20px;border-radius:18px}
+h1{margin:0 0 6px;font-size:25px} .sub{opacity:.9}
+.card{background:white;padding:16px;border-radius:16px;margin:14px 0;box-shadow:0 2px 12px #211d2d12}
+label{display:block;font-weight:650;margin:12px 0 6px}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8d2e5;border-radius:10px;font:inherit}
+textarea{min-height:90px}
+button{border:0;background:#6c3ce9;color:white;padding:11px 15px;border-radius:10px;font-weight:650;margin:8px 6px 0 0}
+button.secondary{background:#eee9fa;color:#392777}
+.item{padding:10px;border:1px solid #eee9f5;border-radius:10px;margin:8px 0;white-space:pre-wrap}
+small{color:#625b70}
+</style>
+</head>
+<body>
+<header><h1>My Insta AI Free</h1><div class="sub">Your simple Instagram planning companion</div></header>
+<section class="card">
+<h2>Caption helper</h2>
+<label for="topic">What is your reel about?</label><input id="topic" placeholder="e.g. best friend, travel, fashion">
+<label for="tone">Style</label><select id="tone"><option>Friendly</option><option>Funny</option><option>Aesthetic</option><option>Motivational</option><option>Simple</option></select>
+<button onclick="makeCaption()">Create caption idea</button>
+<div id="caption" class="item">Your caption idea will appear here.</div>
+<button class="secondary" onclick="copyText('caption')">Copy caption</button>
+</section>
+<section class="card">
+<h2>Hashtag helper</h2>
+<label for="tagsTopic">Reel topic</label><input id="tagsTopic" placeholder="e.g. food, travel, friends">
+<button onclick="makeTags()">Suggest hashtags</button>
+<div id="tags" class="item">Your hashtags will appear here.</div>
+<button class="secondary" onclick="copyText('tags')">Copy hashtags</button>
+</section>
+<section class="card">
+<h2>Save a reel draft</h2>
+<label for="draftTitle">Draft title</label><input id="draftTitle" placeholder="Give your draft a name">
+<label for="draftText">Caption / notes</label><textarea id="draftText" placeholder="Write your caption or reel notes"></textarea>
+<button onclick="saveDraft()">Save draft</button>
+<button class="secondary" onclick="exportDrafts()">Export backup</button>
+<div id="drafts"></div>
+</section>
+<footer><small>Works on this device/browser. Drafts are stored locally on your phone. Clear browser data may erase them. Caption and hashtag suggestions are simple offline templates, not a connected AI service. Instagram login and auto-posting are not connected.</small></footer>
+<script>
+const KEY='myInstaAIDrafts_v1';
+function list(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function makeCaption(){let t=document.getElementById('topic').value.trim()||'this moment';let tone=document.getElementById('tone').value;let lines={Friendly:`Sharing a little ${t} with you all 💜 Hope this makes you smile!`,Funny:`A little ${t}, a lot of memories 😂✨`,Aesthetic:`Little moments of ${t} ✨🤍`,Motivational:`Keep creating, keep growing. Here's a little ${t} inspiration 🌱`,Simple:`A moment of ${t} ❤️`};document.getElementById('caption').textContent=lines[tone]}
+function makeTags(){let t=(document.getElementById('tagsTopic').value.trim()||'instagram').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().replace(/\s+/g,'');document.getElementById('tags').textContent=['#'+t,'#'+t+'reels','#instagramreels','#reelitfeelit','#explorepage','#instagood','#trendingreels','#contentcreator'].join(' ')}
+function saveDraft(){let title=document.getElementById('draftTitle').value.trim();let body=document.getElementById('draftText').value.trim();if(!title&&!body){alert('Add a title or notes first.');return}let a=list();a.unshift({title:title||'Untitled draft',body,date:new Date().toLocaleString()});localStorage.setItem(KEY,JSON.stringify(a));document.getElementById('draftTitle').value='';document.getElementById('draftText').value='';render()}
+function render(){let el=document.getElementById('drafts');let a=list();el.innerHTML='<h3>Saved drafts ('+a.length+')</h3>';a.forEach((x,i)=>{let d=document.createElement('div');d.className='item';d.textContent=x.title+'\\n'+x.date+'\\n'+x.body;let b=document.createElement('button');b.className='secondary';b.textContent='Delete';b.onclick=()=>{let z=list();z.splice(i,1);localStorage.setItem(KEY,JSON.stringify(z));render()};d.appendChild(b);el.appendChild(d)})}
+function exportDrafts(){let blob=new Blob([JSON.stringify(list(),null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-insta-ai-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function copyText(id){let s=document.getElementById(id).textContent;navigator.clipboard?.writeText(s).then(()=>alert('Copied!')).catch(()=>alert(s))}
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
